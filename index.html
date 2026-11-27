@@ -101,13 +101,20 @@ const T={
 te:{title:"ఓటరు టిక్ స్కానర్",s1:"Gemini కీ (ఒక్కసారి మాత్రమే)",savek:"సేవ్ చేయండి",keyhelp:"ఉచిత కీ ఇక్కడ:",keyok:"కీ సేవ్ అయింది ✓",share:"ఇతర ఫోన్లకు సెటప్ లింక్ పంపండి",sharehelp:"ఈ లింక్ మీ ఏజెంట్లకు మాత్రమే పంపండి. వాళ్ళు తెరిస్తే కీ ఆటోమేటిక్‌గా సేవ్ అవుతుంది.",linkset:"సెటప్ పూర్తయింది — కీ సేవ్ అయింది ✓",linkcopied:"లింక్ కాపీ అయింది — WhatsApp లో పేస్ట్ చేయండి",chg:"మార్చండి",keysaved:"కీ సేవ్ అయింది",needkey:"index.html లో Worker లింక్ పెట్టలేదు",s2:"పేజీ ఫోటోలు ఎంచుకోండి (గరిష్టం 50)",hint:"ఒక్కో ఫోటోలో ఒక పేజీ, నేరుగా, మంచి వెలుతురులో. చదువుతున్నప్పుడు ఈ పేజీ మూసేయకండి.",s3:"ఫలితం & Excel",s4:"ఓటర్ల జాబితా",excel:"Excel డౌన్‌లోడ్",copy:"ఓటు వేయని జాబితా కాపీ",clear:"అన్నీ తొలగించు",clear2:"మళ్ళీ నొక్కండి",retry:"విఫలమైన పేజీలు మళ్ళీ ప్రయత్నించు",search:"క్రమ సంఖ్య లేదా పేరు",total:"మొత్తం",yes:"ఓటు వేశారు",no:"ఓటు వేయలేదు",chk:"తనిఖీ",m:"పు",f:"స్త్రీ",age:"వయస్సు",page:"పేజీ",of:"లో",pages:"పేజీలు చదివాం",voters:"ఓటర్లు",failed:"విఫలం",max:"50 పేజీలు మాత్రమే తీసుకున్నాం",wait:"పరిమితి — కాసేపు ఆగి మళ్ళీ ప్రయత్నిస్తోంది…",badkey:"API కీ తప్పు",badmodel:"మోడల్ దొరకలేదు — Worker లో GEMINI_MODEL మార్చండి",empty:"ఏ ఓటరూ లేరు",tap:"టిక్ ఉంటే ఓటు వేశారు (✓), టిక్ లేకపోతే వేయలేదు (✗).",more:"ఇంకా చూపించు",sample:"నమూనా డేటా: వెంటూరు వార్డు 11. మీ ఫోటోలు ఎంచుకుంటే ఇది తొలగిపోతుంది.",copied:"కాపీ అయింది",nocopy:"కాపీ కాలేదు",saved:"Excel డౌన్‌లోడ్ అయింది",nosave:"Excel తయారు కాలేదు — పేజీ రీలోడ్ చేయండి",nov:"ఈ ఫోటోలో ఓటర్లు కనిపించలేదు — మళ్ళీ ఫోటో తీయండి",ward:"వార్డు",fin:"పూర్తయింది!",busy:"చదువుతోంది"},
 en:{title:"Voter Tick Scanner",s1:"Gemini key (one time only)",savek:"Save",keyhelp:"Free key here:",keyok:"Key saved ✓",share:"Send setup link to other phones",sharehelp:"Send this link only to your agents. Opening it saves the key automatically.",linkset:"Setup done — key saved ✓",linkcopied:"Link copied — paste it in WhatsApp",chg:"Change",keysaved:"Key saved",needkey:"Worker link is not set inside index.html",s2:"Choose page photos (max 50)",hint:"One page per photo, straight on, good light. Keep this page open while it reads.",s3:"Result & Excel",s4:"Voter list",excel:"Download Excel",copy:"Copy not-voted list",clear:"Clear all",clear2:"Tap again",retry:"Retry failed pages",search:"Serial no. or name",total:"Total",yes:"Voted",no:"Not voted",chk:"Check",m:"M",f:"F",age:"Age",page:"Page",of:"of",pages:"pages read",voters:"voters",failed:"failed",max:"Only the first 50 pages were taken",wait:"Rate limit — waiting, then retrying…",badkey:"API key is wrong",badmodel:"Model not found — change GEMINI_MODEL in the Worker",empty:"No voters here",tap:"Tick = voted (✓), no tick = not voted (✗).",more:"Show more",sample:"Sample data: Venturu ward 11. Choosing your photos replaces it.",copied:"Copied",nocopy:"Couldn't copy",saved:"Excel downloaded",nosave:"Couldn't build Excel — reload the page",nov:"No voters found in this photo — retake it",ward:"Ward",fin:"Done!",busy:"Reading"}};
 const PROMPT=`This is a photo of one page of an Andhra Pradesh (India) voter list printed in Telugu. The page is a grid of voter boxes (usually 3 per row). Each box has a serial number printed inside a small rectangle after "గ్రా.పం.ఓ.జా.వ.సం.", then ఓటరు పేరు (voter name), వయస్సు (age), లింగము (sex: "పు" = male, "స్త్రీ" = female).
-A polling agent has drawn HANDWRITTEN pen tick marks (✓, usually blue or black ink) on the boxes of people who have voted.
-RULE: if a voter box has a handwritten tick mark on it, ticked = true. If it has no handwritten tick, ticked = false. There is no other option.
-Look at each box one by one. Printed text, printed lines, the printed photo and watermarks are NOT ticks. A tick may cross the text or the box border; it belongs to the box where most of the tick is drawn. Ignore handwritten notes and totals outside the boxes.
-Include every voter box whose serial number you can read, even if the box is partly cut off.
+
+TASK 1: list every voter box whose serial number you can read: serial, name, sex, age.
+
+TASK 2: find HANDWRITTEN PEN TICKS. A polling agent may have drawn a tick mark (✓) by hand with a pen on some boxes. IMPORTANT:
+- MANY PAGES HAVE NO TICKS AT ALL. An empty "ticks" list is a normal, common answer.
+- A real tick is drawn by hand: an irregular pen stroke, usually blue or dark ink, a "✓" shape drawn over the printed text of a box.
+- These are NOT ticks and must be ignored: the large grey diagonal watermark text "SEC ANDHRA PRADESH"; any printed Telugu letters (including "స్త్రీ", "పు", "ఓ", "లింగము"); printed box lines, borders and the voter photo; shadows, folds, creases, blur, stains and paper texture; handwritten numbers or notes written outside the boxes.
+- Only report a tick if you can clearly see a hand-drawn pen stroke in that box. If you are not sure, it is NOT a tick.
+- For each tick, describe in a few words what the pen mark looks like and where it is, e.g. "blue pen tick across the name line".
+
 Reply with JSON only, in this shape:
-{"header":{"panchayat":"","ward":"","mandal":"","district":""},"tick_count":16,"voters":[{"serial":3371,"name_te":"name in Telugu exactly as printed","name_en":"English transliteration","sex":"M or F","age":99,"ticked":false}]}
-tick_count = the number of boxes you marked ticked = true.`;
+{"header":{"panchayat":"","ward":"","mandal":"","district":""},
+ "voters":[{"serial":3371,"name_te":"name in Telugu as printed","name_en":"English transliteration","sex":"M or F","age":99}],
+ "ticks":[{"serial":3372,"mark":"blue pen tick across the name line"}]}`;
 const BUILT=/^https:\/\//.test(API_URL);
 const getKey=()=>BUILT?"ok":"";
 const $=id=>document.getElementById(id);
@@ -174,12 +181,13 @@ async function runFiles(items){
       const out=await gemini(b64,mime);
       if(!(out.voters||[]).some(v=>parseInt(v.serial,10)))throw new Error(t("nov"));
       const h=out.header||{};for(const k of ["panchayat","ward","mandal","district"])if(h[k]&&!meta[k])meta[k]=String(h[k]);
+      const tickSet=new Set((Array.isArray(out.ticks)?out.ticks:[]).filter(x=>x&&String(x.mark||"").trim()).map(x=>parseInt(x.serial,10)).filter(Boolean));
       for(const v of out.voters||[]){const s=parseInt(v.serial,10);if(!s)continue;
         const age=v.age===null||v.age===""||!Number.isFinite(+v.age)?null:+v.age;
-        const tk=v.ticked===true||v.ticked==="true";
+        const tk=tickSet.has(s);
         const rec={s,te:String(v.name_te||""),en:String(v.name_en||""),sex:v.sex==="M"||v.sex==="F"?v.sex:"",age,t:tk,pg:it.pg};
-        const j=rows.findIndex(x=>x.s===s);if(j>=0)rows[j]=rec;else rows.push(rec)}
-      const tc=parseInt(out.tick_count,10),got=(out.voters||[]).filter(v=>v.ticked===true||v.ticked==="true").length;if(Number.isFinite(tc)&&tc!==got)addErr(`${t("page")} ${it.pg} (${it.f.name})`,`${t("yes")}: ${got} / ${tc}?`);job.done++;save();render();
+        const j=rows.findIndex(x=>x.s===s);if(j>=0){const o=rows[j];rec.t=o.t===true||rec.t===true;if(!rec.te)rec.te=o.te;if(!rec.en)rec.en=o.en;if(!rec.sex)rec.sex=o.sex;if(rec.age==null)rec.age=o.age;if(o.t===true&&rec.pg!==o.pg&&!rec.t)rec.pg=o.pg;rows[j]=rec}else rows.push(rec)}
+      job.done++;save();render();
     }catch(err){job.fail++;failedFiles.push(it);
       const msg=(err.status===400||err.status===403)&&/key/i.test(err.message)?t("badkey"):err.status===404?t("badmodel"):String(err.message||err).slice(0,140);
       addErr(`${t("page")} ${it.pg} (${it.f.name})`,msg);
