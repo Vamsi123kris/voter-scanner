@@ -3,275 +3,222 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voter Tick Scanner</title>
+<title>Voter Tick</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--bg:#f3f2ec;--paper:#fff;--ink:#15171c;--mut:#5b5f6b;--line:#dcdacf;--pen:#2638c2;--no:#b4410f;--nobg:#fff2ea;--chk:#9a6700;--chkbg:#fff7df;--ok:#16794a}
+:root{--bg:#f3f2ec;--paper:#fff;--ink:#15171c;--mut:#5b5f6b;--line:#dcdacf;--ok:#16794a;--okbg:#e3f4ea;--no:#b4410f;--pen:#2638c2}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Anek Telugu","Noto Sans Telugu",system-ui,sans-serif}
-.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-h1{font-size:26px;line-height:1.1;margin:0;font-weight:800}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Anek Telugu","Noto Sans Telugu",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px 90px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+h1{font-size:24px;margin:0;font-weight:800;line-height:1.1}
 .lang{display:flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;flex:none}
-.lang button{all:unset;cursor:pointer;padding:8px 12px;min-height:40px;box-sizing:border-box;font-weight:700;font-size:15px}
+.lang button{all:unset;cursor:pointer;padding:8px 12px;font-weight:700;font-size:15px}
 .lang button[aria-pressed=true]{background:var(--ink);color:#fff}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
-.step{display:flex;gap:10px;align-items:center;font-weight:800;font-size:19px;margin-bottom:10px}
-.num{width:30px;height:30px;border-radius:50%;background:var(--pen);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
-.done .num{background:var(--ok)}
-input[type=password],input[type=search],select{font:inherit;font-size:16px;width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);margin-bottom:8px}
-.file{font:inherit;font-size:16px;width:100%;padding:14px;border:2px dashed var(--pen);border-radius:12px;background:#f6f7ff}
-.file::file-selector-button{font:inherit;font-weight:700;background:var(--pen);color:#fff;border:0;border-radius:8px;padding:12px 18px;margin-inline-end:10px}
-.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:52px;padding:12px 18px;border-radius:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center}
-.pri{background:var(--pen);color:#fff}.grn{background:var(--ok);color:#fff}.sec{border:1.5px solid var(--line);font-weight:700}
-.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.wards{display:grid;gap:10px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:54px;padding:12px 16px;border-radius:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;width:100%}
+.pri{background:var(--pen);color:#fff}.grn{background:var(--ok);color:#fff}.sec{border:1.5px solid var(--line);background:#fff;font-weight:700}.red{background:var(--no);color:#fff}
 .row{display:flex;gap:8px}.row>*{flex:1}
-.small{font-size:14px;color:var(--mut);margin:6px 0 0}.small a{color:var(--pen)}
-.link{all:unset;cursor:pointer;color:var(--pen);font-weight:700;font-size:15px;text-decoration:underline}
-.bar{height:14px;border-radius:99px;background:#e6e5dd;overflow:hidden;margin:10px 0 6px}
-.bar i{display:block;height:100%;width:0;background:var(--pen);transition:width .3s}
-#prog[hidden],#keybox[hidden],#keyok[hidden]{display:none}
-.err{color:var(--no);font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.st{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;text-align:start;font:inherit;color:inherit;cursor:pointer}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.st{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:start;font:inherit;color:inherit;cursor:pointer}
 .st[aria-pressed=true]{border-color:currentColor}
-.st .n{font-size:34px;font-weight:800;line-height:1}.st .l{font-weight:700;color:var(--ink)}.st .mf{font-size:13px;color:var(--mut)}
-.st.yes{color:var(--pen)}.st.no{color:var(--no)}.st.chk{color:var(--chk)}.st.all{color:var(--ink)}
-.meta{font-size:14px;color:var(--mut);margin-bottom:10px}
-.list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line);display:grid;gap:1px}
-.vb{background:#fff;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:0 10px;align-items:center}
-.vb.no{background:var(--nobg)}.vb.chk{background:var(--chkbg)}
-.sn{font-weight:800;font-variant-numeric:tabular-nums}.sx{color:var(--mut);font-size:14px}
-.nm{font-weight:600;line-height:1.3}.en{font-size:13px;color:var(--mut)}
-.tk{grid-row:1/span 3;grid-column:2;width:58px;height:58px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;box-sizing:border-box;font-size:28px;font-weight:800;background:#fff}
-.vb.yes .tk{color:var(--pen);border-color:var(--pen)}.vb.no .tk{color:var(--no);border-color:var(--no)}.vb.chk .tk{color:var(--chk);border-color:var(--chk)}
-.empty{background:#fff;padding:20px;color:var(--mut)}
-.more{margin-top:10px}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
-.toast.on{opacity:1}
+.st .n{font-size:30px;font-weight:800;line-height:1}.st .l{font-size:14px;font-weight:700;color:var(--ink)}.st .mf{font-size:12px;color:var(--mut)}
+.st.yes{color:var(--ok)}.st.no{color:var(--no)}.st.all{color:var(--ink)}
+.entry{display:flex;gap:8px}
+.entry input{flex:1;font:inherit;font-size:24px;font-weight:800;min-height:56px;padding:6px 12px;border-radius:12px;border:2px solid var(--pen);text-align:center;background:#fff;color:var(--ink);width:100%}
+.entry .btn{width:auto;flex:none;font-size:18px}
+.pg{margin:14px 0 6px;font-weight:700;color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;min-height:70px;display:flex;flex-direction:column;justify-content:center}
+.v b{font-size:24px;font-variant-numeric:tabular-nums}.v small{font-size:11px;color:var(--mut);line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.v.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.v.on b::before{content:"✓ "}
+.v.hit{outline:3px solid var(--pen)}
+.mk{font:inherit;font-size:18px;width:100%;min-height:50px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);margin-bottom:8px;background:#fff;color:var(--ink)}
+textarea{font:inherit;font-size:18px;width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px solid var(--line)}
+details summary{cursor:pointer;font-weight:700;padding:4px 0}
+.small{font-size:14px;color:var(--mut);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;display:none;gap:12px;align-items:center;max-width:92vw;z-index:9}
+.toast.on{display:flex}.toast button{all:unset;cursor:pointer;color:#9fd3ff;font-weight:800;padding:4px 6px}
+[hidden]{display:none!important}
+@media(min-width:560px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ask{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}.ask.on{display:flex}
+.askb{background:#fff;border-radius:16px;padding:20px;max-width:380px;width:100%;text-align:center}.askb p{font-size:22px;font-weight:800;margin:0 0 16px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <h1 data-i="title"></h1>
-    <div class="lang"><button id="lte" type="button">తెలుగు</button><button id="len" type="button">English</button></div>
+  <div class="top"><h1 data-i="title"></h1><div class="lang"><button id="lte" type="button">తెలుగు</button><button id="len" type="button">English</button></div></div>
+
+  <div id="home" class="card" hidden>
+    <p style="margin:0 0 10px;font-weight:700" data-i="pick"></p>
+    <div class="wards" id="wardlist"></div>
+    <details style="margin-top:14px"><summary data-i="maker"></summary>
+      <p class="small" data-i="makerhelp"></p>
+      <input id="mkname" class="mk" type="text" data-ph="mkname">
+      <div class="row"><input id="mkfrom" class="mk" type="text" inputmode="numeric" data-ph="mkfrom"><input id="mkto" class="mk" type="text" inputmode="numeric" data-ph="mkto"></div>
+      <button class="btn pri" id="mkgo" type="button" data-i="mkgo"></button>
+      <div id="mkout" class="small" style="word-break:break-all;font-size:16px;color:var(--ink);margin-top:10px"></div>
+      <button class="btn sec" id="mkcopy" type="button" data-i="mkcopy" style="margin-top:8px" hidden></button>
+      <button class="btn sec" id="mkopen" type="button" data-i="mkopen" style="margin-top:8px" hidden></button>
+    </details>
   </div>
 
-  <div class="card">
-    <div class="step"><span class="num">1</span><span data-i="s2"></span></div>
-    <input class="file" id="file" type="file" accept="image/*" multiple>
-    <p class="small" data-i="hint"></p>
-    <div id="prog" hidden>
-      <div class="bar"><i id="barfill"></i></div>
-      <div id="progtxt" style="font-weight:700"></div>
-      <div id="errs"></div>
-      <div class="row more"><button class="btn sec" id="retry" type="button" data-i="retry"></button></div>
+  <div id="app" hidden>
+    <div class="sticky">
+      <div class="small" id="wardname" style="margin:0 0 6px;font-weight:700;color:var(--ink)"></div>
+      <div class="stats" id="stats"></div>
+      <div class="entry"><input id="num" type="text" inputmode="numeric" autocomplete="off" data-ph="typenum"><button class="btn grn" id="mark" type="button">✓</button></div>
+      <p class="small" data-i="howto"></p>
+      <p class="small" id="sync" style="margin-top:2px"></p>
+    </div>
+
+    <div id="grid"></div>
+
+    <div class="card" style="margin-top:14px">
+      <button class="btn grn" id="xl" type="button" data-i="excel"></button>
+      <div class="row" style="margin-top:8px"><button class="btn sec" id="copy" type="button" data-i="copy"></button></div>
+    </div>
+
+    <div class="card">
+      <details><summary data-i="more"></summary>
+        <button class="btn sec" id="other" type="button" data-i="other" style="margin-top:8px"></button>
+        <div style="margin-top:12px"><p style="font-weight:700;margin:0" data-i="bulk"></p>
+        <p class="small" data-i="bulkhelp"></p>
+        <textarea id="bulktxt" inputmode="numeric" placeholder="3372 3373 3380-3385"></textarea>
+        <button class="btn pri" id="bulkgo" type="button" data-i="bulkgo" style="margin-top:8px"></button>
+        </div>
+
+        <button class="btn red" id="reset" type="button" data-i="reset" style="margin-top:8px"></button>
+      </details>
     </div>
   </div>
-
-  <div class="card res">
-    <div class="step"><span class="num">2</span><span data-i="s3"></span></div>
-    <div class="meta" id="meta"></div>
-    <div class="stats" id="stats"></div>
-    <button class="btn grn" id="xl" type="button" data-i="excel"></button>
-    <div class="row more"><button class="btn sec" id="copy" type="button" data-i="copy"></button><button class="btn sec" id="clear" type="button" data-i="clear"></button></div>
-  </div>
-
-  <div class="card res">
-    <div class="step"><span class="num">3</span><span data-i="s4"></span></div>
-    <p class="small" style="margin:0 0 8px" data-i="tap"></p>
-    <input id="q" type="search" data-ph="search" autocomplete="off">
-    <div class="list" id="list"></div>
-    <button class="btn sec more" id="moreb" type="button" data-i="more"></button>
-    <p class="small" id="foot"></p>
-  </div>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<div class="ask" id="ask"><div class="askb"><p id="askq"></p><div class="row"><button class="btn red" id="askyes" type="button" data-i="yesrm"></button><button class="btn sec" id="askno" type="button" data-i="norm"></button></div></div></div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button" data-i="undo"></button></div>
 <script>
-// ===== PASTE YOUR CLOUDFLARE WORKER LINK BETWEEN THE QUOTES BELOW =====
-const API_URL="https://voter-scanner.vamsi11meka.workers.dev/";
-// (The Gemini key is kept secretly inside the Cloudflare Worker, not here.)
-// =======================================================================
+// ===== PASTE YOUR GOOGLE SHEET WEB APP LINK BETWEEN THE QUOTES =====
+const SYNC_URL="https://script.google.com/macros/s/AKfycbxJQZMuIe8sG4o33lsgShjiweXRQs5ejLoLPvZP18JLvjIqdcM0uyqE5mun3p0louYB/exec";
+// ===================================================================
 {
-const MAXP=50,CONC=4,SHOW=100;
+const PLACE={panchayat:"వెంటూరు / Venturu",mandal:"రాయవరం / Rayavaram"};
+const WARDS={
+  "10":{from:3034,to:3370},
+  "11":{from:3371,to:3707}
+};
+// Optional names and sex: serial: ["Telugu name","English name","M"/"F"]
+const MASTER={
+3371:["సూరమ్మ చుండ్రు","Suramma Chundru","F"],3372:["శ్రీనివాసు చుండ్రు","Srinivasu Chundru","M"],3373:["పద్మావతి చుండ్రు","Padmavathi Chundru","F"],3374:["శ్రీహరి చుండ్రు","Srihari Chundru","M"],3375:["పుష్పకుమారి చుండ్రు","Pushpakumari Chundru","F"],3376:["భవానీ ఈగలపాటి","Bhavani Egalapati","F"],3377:["రాము పెండ్యాల","Ramu Pendyala","M"],3378:["మంగదేవి పెండ్యాల","Mangadevi Pendyala","F"],3379:["సీతారామలక్ష్మి ఈగలపాటి","Seetharamalakshmi Egalapati","F"],3380:["వెంకటేశ్వర్లు నాయుడు","Venkateswarlu Nayudu","M"],3381:["వీరవేణి కునిశెట్టి","Veeraveni Kunisetti","F"],3382:["సత్య శ్రీరామ విష్ణు వర్ధన్ రెడ్డి","Satya Srirama Vishnu Vardhan Reddy","M"],3383:["సత్యనారాయణ రెడ్డి","Satyanarayana Reddy","M"],3384:["లక్ష్మి రెడ్డి","Lakshmi Reddy","F"],3385:["జానకిరామయ్య రెడ్డి","Janakiramayya Reddy","M"],3386:["వీరసుబ్బారావు గొడితి","Veerasubbarao Goditi","M"],3387:["వెంకట పద్మావతి గొడితి","Venkata Padmavathi Goditi","F"],3388:["వెంకట భరద్వాజ్","Venkata Bharadwaj","M"],3389:["నాగమణి టిలిపూడి","Nagamani Tilipudi","F"],3390:["సంజయ్ చౌదరి గొడితి","Sanjay Chowdary Goditi","M"],3391:["సూర్యనారాయణ ఏడిదా","Suryanarayana Edida","M"],3392:["సూర్యకాంతం గొడితి","Suryakantham Goditi","F"],3393:["వీర వెంకట రమణ గొడితి","Veera Venkata Ramana Goditi","M"],3394:["శ్రీదేవి గొడితి","Sridevi Goditi","F"],3395:["సుప్రియ గొడితి","Supriya Goditi",""],3396:["సీతా రామ లక్ష్మి ఒరుగంటి","Seetha Rama Lakshmi Orugunti",""],3397:["కృష్ణమూర్తి నిమ్మలపూడి","Krishnamurthy Nimmalapudi",""]
+};
+const PER_PAGE=27;
 const T={
-te:{title:"ఓటరు టిక్ స్కానర్",s1:"Gemini కీ (ఒక్కసారి మాత్రమే)",savek:"సేవ్ చేయండి",keyhelp:"ఉచిత కీ ఇక్కడ:",keyok:"కీ సేవ్ అయింది ✓",share:"ఇతర ఫోన్లకు సెటప్ లింక్ పంపండి",sharehelp:"ఈ లింక్ మీ ఏజెంట్లకు మాత్రమే పంపండి. వాళ్ళు తెరిస్తే కీ ఆటోమేటిక్‌గా సేవ్ అవుతుంది.",linkset:"సెటప్ పూర్తయింది — కీ సేవ్ అయింది ✓",linkcopied:"లింక్ కాపీ అయింది — WhatsApp లో పేస్ట్ చేయండి",chg:"మార్చండి",keysaved:"కీ సేవ్ అయింది",needkey:"index.html లో Worker లింక్ పెట్టలేదు",s2:"పేజీ ఫోటోలు ఎంచుకోండి (గరిష్టం 50)",hint:"ఒక్కో ఫోటోలో ఒక పేజీ, నేరుగా, మంచి వెలుతురులో. చదువుతున్నప్పుడు ఈ పేజీ మూసేయకండి.",s3:"ఫలితం & Excel",s4:"ఓటర్ల జాబితా",excel:"Excel డౌన్‌లోడ్",copy:"ఓటు వేయని జాబితా కాపీ",clear:"అన్నీ తొలగించు",clear2:"మళ్ళీ నొక్కండి",retry:"విఫలమైన పేజీలు మళ్ళీ ప్రయత్నించు",search:"క్రమ సంఖ్య లేదా పేరు",total:"మొత్తం",yes:"ఓటు వేశారు",no:"ఓటు వేయలేదు",chk:"తనిఖీ",m:"పు",f:"స్త్రీ",age:"వయస్సు",page:"పేజీ",of:"లో",pages:"పేజీలు చదివాం",voters:"ఓటర్లు",failed:"విఫలం",max:"50 పేజీలు మాత్రమే తీసుకున్నాం",wait:"పరిమితి — కాసేపు ఆగి మళ్ళీ ప్రయత్నిస్తోంది…",badkey:"API కీ తప్పు",badmodel:"మోడల్ దొరకలేదు — Worker లో GEMINI_MODEL మార్చండి",empty:"ఏ ఓటరూ లేరు",tap:"టిక్ ఉంటే ఓటు వేశారు (✓), టిక్ లేకపోతే వేయలేదు (✗).",more:"ఇంకా చూపించు",sample:"నమూనా డేటా: వెంటూరు వార్డు 11. మీ ఫోటోలు ఎంచుకుంటే ఇది తొలగిపోతుంది.",copied:"కాపీ అయింది",nocopy:"కాపీ కాలేదు",saved:"Excel డౌన్‌లోడ్ అయింది",nosave:"Excel తయారు కాలేదు — పేజీ రీలోడ్ చేయండి",opening:"ఫోటోలు తెరుస్తోంది…",unread:"ఈ ఫోటో తెరవలేకపోయాం — ఫోటోను ఫోన్ గ్యాలరీలో సేవ్ చేసి మళ్ళీ ఎంచుకోండి",nov:"ఈ ఫోటోలో ఓటర్లు కనిపించలేదు — మళ్ళీ ఫోటో తీయండి",ward:"వార్డు",fin:"పూర్తయింది!",busy:"చదువుతోంది"},
-en:{title:"Voter Tick Scanner",s1:"Gemini key (one time only)",savek:"Save",keyhelp:"Free key here:",keyok:"Key saved ✓",share:"Send setup link to other phones",sharehelp:"Send this link only to your agents. Opening it saves the key automatically.",linkset:"Setup done — key saved ✓",linkcopied:"Link copied — paste it in WhatsApp",chg:"Change",keysaved:"Key saved",needkey:"Worker link is not set inside index.html",s2:"Choose page photos (max 50)",hint:"One page per photo, straight on, good light. Keep this page open while it reads.",s3:"Result & Excel",s4:"Voter list",excel:"Download Excel",copy:"Copy not-voted list",clear:"Clear all",clear2:"Tap again",retry:"Retry failed pages",search:"Serial no. or name",total:"Total",yes:"Voted",no:"Not voted",chk:"Check",m:"M",f:"F",age:"Age",page:"Page",of:"of",pages:"pages read",voters:"voters",failed:"failed",max:"Only the first 50 pages were taken",wait:"Rate limit — waiting, then retrying…",badkey:"API key is wrong",badmodel:"Model not found — change GEMINI_MODEL in the Worker",empty:"No voters here",tap:"Tick = voted (✓), no tick = not voted (✗).",more:"Show more",sample:"Sample data: Venturu ward 11. Choosing your photos replaces it.",copied:"Copied",nocopy:"Couldn't copy",saved:"Excel downloaded",nosave:"Couldn't build Excel — reload the page",opening:"Opening photos…",unread:"Couldn't open this photo — save it to the phone gallery, then choose it again",nov:"No voters found in this photo — retake it",ward:"Ward",fin:"Done!",busy:"Reading"}};
-const PROMPT=`This is a photo of one page of an Andhra Pradesh (India) voter list printed in Telugu. The page is a grid of voter boxes (usually 3 per row). Each box has a serial number printed inside a small rectangle after "గ్రా.పం.ఓ.జా.వ.సం.", then ఓటరు పేరు (voter name), వయస్సు (age), లింగము (sex: "పు" = male, "స్త్రీ" = female).
-
-TASK 1: list every voter box whose serial number you can read: serial, name, sex, age.
-
-TASK 2: find HANDWRITTEN PEN TICKS. A polling agent may have drawn a tick mark (✓) by hand with a pen on some boxes. IMPORTANT:
-- MANY PAGES HAVE NO TICKS AT ALL. An empty "ticks" list is a normal, common answer.
-- A real tick is drawn by hand in ANY colour (blue, black, red, green, pencil...): an irregular pen stroke, a "✓" shape drawn on a box. A tick of any colour means that person voted.
-- These are NOT ticks and must be ignored: the large grey diagonal watermark text "SEC ANDHRA PRADESH"; any printed Telugu letters (including "స్త్రీ", "పు", "ఓ", "లింగము"); printed box lines, borders and the voter photo; shadows, folds, creases, blur, stains and paper texture; handwritten numbers or notes written outside the boxes.
-- Only report a tick if you can clearly see a hand-drawn pen stroke in that box. If you are not sure, it is NOT a tick.
-- For each tick, describe in a few words what the pen mark looks like and where it is, e.g. "blue pen tick across the name line".
-
-For every voter also give "box_2d": the bounding box of that whole voter box on the image as [ymin, xmin, ymax, xmax], each scaled 0-1000.
-
-Reply with JSON only, in this shape:
-{"header":{"panchayat":"","ward":"","mandal":"","district":""},
- "voters":[{"serial":3371,"name_te":"name in Telugu as printed","name_en":"English transliteration","sex":"M or F","age":99,"box_2d":[ymin,xmin,ymax,xmax]}],
- "ticks":[{"serial":3372,"mark":"blue pen tick across the name line"}]}`;
-const BUILT=/^https:\/\//.test(API_URL);
-const getKey=()=>BUILT?"ok":"";
+te:{title:"ఓటు టిక్",pick:"మీ వార్డు ఎంచుకోండి",ward:"వార్డు",yes:"ఓటు వేశారు",no:"వేయలేదు",total:"మొత్తం",m:"పు",f:"స్త్రీ",typenum:"క్రమ సంఖ్య టైప్ చేయండి",howto:"ఓటు వేసిన వారి నంబర్ మీద ఒక్కసారి నొక్కండి — ఆకుపచ్చ ✓ అవుతుంది.",page:"పేజీ",excel:"Excel డౌన్‌లోడ్",copy:"ఓటు వేయని జాబితా కాపీ (WhatsApp)",bulk:"పేపర్ నుండి నంబర్లు ఒకేసారి",bulkhelp:"టిక్ చేసిన నంబర్లు స్పేస్ లేదా కామాతో టైప్ చేయండి. 3380-3385 లాగా రేంజ్ కూడా సరే.",bulkgo:"అన్నీ ✓ చేయండి",more:"ఇతర ఆప్షన్లు",other:"వేరే వార్డు ఎంచుకోండి",reset:"ఈ వార్డు టిక్‌లన్నీ తొలగించు",reset2:"ఖచ్చితంగా? మళ్ళీ నొక్కండి",undo:"వెనక్కి",marked:"✓ ఓటు వేశారు",unmarked:"టిక్ తీసివేశాం",already:"ఇప్పటికే ✓",notin:"ఈ వార్డులో లేదు",bulkdone:"✓ చేశాం",copied:"కాపీ అయింది",saved:"Excel డౌన్‌లోడ్ అయింది",nosave:"Excel తయారు కాలేదు — ఇంటర్నెట్ చూసి పేజీ రీలోడ్ చేయండి",cleared:"తొలగించాం",askrm:"టిక్ తీసివేయాలా?",syncing:"⏳ పంపుతోంది…",synced:"✓ పంపబడింది",syncfail:"⚠ ఇంటర్నెట్ లేదు — వచ్చాక ఆటోమేటిక్‌గా పంపుతుంది. టిక్‌లు సేవ్ అయ్యాయి.",yesrm:"అవును, తీసివేయి",norm:"వద్దు",maker:"కొత్త బూత్ లింక్ తయారు చేయండి",makerhelp:"బూత్ పేరు, మొదటి & చివరి క్రమ సంఖ్య పెట్టండి. వచ్చిన లింక్‌ను ఆ బూత్ ఏజెంట్‌కు WhatsApp లో పంపండి.",mkname:"బూత్ పేరు (ఉదా: బూత్ 5)",mkfrom:"మొదటి నంబర్",mkto:"చివరి నంబర్",mkgo:"లింక్ తయారు చేయండి",mkcopy:"లింక్ కాపీ",mkopen:"ఇప్పుడే తెరవండి",mkbad:"నంబర్లు సరిచూడండి (గరిష్టం 2000 ఓటర్లు)",serials:"క్ర.సం"},
+en:{title:"Voter Tick",pick:"Choose your ward",ward:"Ward",yes:"Voted",no:"Not voted",total:"Total",m:"M",f:"F",typenum:"Type serial number",howto:"Tap the number of the person who voted, once. It turns green ✓.",page:"Page",excel:"Download Excel",copy:"Copy not-voted list (WhatsApp)",bulk:"Enter many numbers from paper",bulkhelp:"Type the ticked numbers separated by spaces or commas. Ranges like 3380-3385 are fine.",bulkgo:"Mark all ✓",more:"More options",other:"Choose another ward",reset:"Clear all ticks for this ward",reset2:"Sure? Tap again",undo:"Undo",marked:"✓ voted",unmarked:"tick removed",already:"already ✓",notin:"not in this ward",bulkdone:"marked ✓",copied:"Copied",saved:"Excel downloaded",nosave:"Couldn't build Excel — check internet and reload",cleared:"Cleared",askrm:"Remove the tick?",syncing:"⏳ Sending…",synced:"✓ Sent",syncfail:"⚠ No internet — will send automatically later. Ticks are saved.",yesrm:"Yes, remove",norm:"No",maker:"Make a link for a new booth",makerhelp:"Enter the booth name and its first and last serial numbers. Send the link to that booth's agent on WhatsApp.",mkname:"Booth name (e.g. Booth 5)",mkfrom:"First number",mkto:"Last number",mkgo:"Make link",mkcopy:"Copy link",mkopen:"Open now",mkbad:"Check the numbers (max 2000 voters)",serials:"Serials"}};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let lang=ls.get("vl_lang")||"te",rows=[],meta={},isSample=false,filter="no",shown=SHOW,clearArm=false,failedFiles=[],busy=false;
+let lang=ls.get("vt_lang")||"te",W=null,ward=null,marks={},filter="all",resetArm=false,undoFn=null;
 const t=k=>T[lang][k];
-const st=r=>r.t===true?"yes":"no";
-try{localStorage.removeItem("vl_data")}catch(e){}
-const save=()=>{};
-const toast=m=>{const el=$("toast");el.textContent=m;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),2600)};
-function applyLang(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));$("lte").setAttribute("aria-pressed",lang==="te");$("len").setAttribute("aria-pressed",lang==="en");render()}
-function render(){
-  document.querySelectorAll(".res").forEach(e=>e.style.display=rows.length?"":"none");
-  $("meta").textContent=[meta.panchayat,meta.ward?t("ward")+" "+meta.ward:"",meta.mandal].filter(Boolean).join(" · ");
-  const c={all:rows,yes:rows.filter(r=>st(r)==="yes"),no:rows.filter(r=>st(r)==="no")};
-  const mf=l=>`${t("m")} ${l.filter(r=>r.sex==="M").length} · ${t("f")} ${l.filter(r=>r.sex==="F").length}`;
-  $("stats").innerHTML=[["yes","yes"],["no","no"],["all","total"]].map(([k,l])=>`<button class="st ${k}" data-f="${k}" aria-pressed="${filter===k}"><div class="n">${c[k].length}</div><div class="l">${esc(t(l))}</div><div class="mf">${esc(mf(c[k]))}</div></button>`).join("");
-  const q=$("q").value.trim().toLowerCase();
-  const list=c[filter].filter(r=>!q||String(r.s).includes(q)||(r.te||"").includes(q)||(r.en||"").toLowerCase().includes(q)).sort((a,b)=>a.s-b.s);
-  const vis=list.slice(0,shown);
-  $("list").innerHTML=vis.length?vis.map(r=>{const s=st(r);const sx=[r.sex==="M"?t("m"):r.sex==="F"?t("f"):"",r.age!=null&&r.age!==""?`${t("age")} ${r.age}`:""].filter(Boolean).join(" · ");
-    return `<div class="vb ${s}"><div><span class="sn">${esc(r.s)}</span> <span class="sx">${esc(sx)}</span></div><div class="nm">${esc(lang==="en"&&r.en?r.en:r.te||r.en)}</div><div class="en">${esc(lang==="en"?r.te:r.en)}</div><span class="tk" aria-label="${esc(t(s))}">${s==="yes"?"✓":"✗"}</span></div>`}).join(""):`<div class="empty">${esc(t("empty"))}</div>`;
-  $("moreb").style.display=list.length>shown?"":"none";
-  $("foot").textContent=isSample?t("sample"):"";
-}
-const setLang=l=>{lang=l;ls.set("vl_lang",l);applyLang()};
-$("lte").onclick=()=>setLang("te");$("len").onclick=()=>setLang("en");
-$("stats").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;shown=SHOW;render()};
-$("q").oninput=()=>{shown=SHOW;render()};
-$("moreb").onclick=()=>{shown+=SHOW;render()};
-$("clear").onclick=()=>{if(busy)return;if(!clearArm){clearArm=true;$("clear").textContent=t("clear2");setTimeout(()=>{clearArm=false;$("clear").textContent=t("clear")},3000);return}clearArm=false;rows=[];meta={};isSample=false;failedFiles=[];$("prog").hidden=true;save();applyLang()};
-function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL("image/jpeg",.88);c.width=c.height=0;res(d.split(",")[1])};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("image"))};im.src=u})}
-const fileB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
-function parseJ(s){const a=s.indexOf("{"),b=s.lastIndexOf("}");if(a<0||b<a)throw new Error("no JSON in reply");return JSON.parse(s.slice(a,b+1))}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const VPROMPT=`Each image below is ONE voter box cut out of a printed Telugu voter list, labelled with its serial number. A polling agent may have drawn a tick mark (✓) by HAND on some boxes, in ANY colour (blue, black, red, green, pencil). Many boxes have no tick.
-NOT ticks: the large grey diagonal watermark letters "SEC ANDHRA PRADESH" (often seen as parts of letters like S, E, C, A, N, D, H, R, P crossing the box), printed Telugu text, box borders, the printed photo, shadows, folds, blur.
-For each box answer "tick": true ONLY if a hand-drawn tick stroke of any colour is clearly visible; otherwise false. The image has been contrast-enhanced and sharpened.
-Reply JSON only: {"results":[{"serial":3372,"tick":true}]}`;
-function enhance(x,W,H){const id=x.getImageData(0,0,W,H),d=id.data,n=W*H,hist=new Uint32Array(256);
-  for(let i=0;i<d.length;i+=4)hist[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;
-  let lo=0,hi=255,acc=0;for(;lo<255;lo++){acc+=hist[lo];if(acc>n*.01)break}acc=0;for(;hi>0;hi--){acc+=hist[hi];if(acc>n*.02)break}
-  const sc=hi>lo+20?255/(hi-lo):1,src=new Uint8ClampedArray(d.length);
-  for(let i=0;i<d.length;i+=4){src[i]=(d[i]-lo)*sc;src[i+1]=(d[i+1]-lo)*sc;src[i+2]=(d[i+2]-lo)*sc;src[i+3]=255}
-  d.set(src);const a=.6,R=W*4;
-  for(let y=1;y<H-1;y++){for(let q=1;q<W-1;q++){const i=(y*W+q)*4;for(let j=0;j<3;j++){const k=i+j;d[k]=src[k]*(1+4*a)-a*(src[k-4]+src[k+4]+src[k-R]+src[k+R])}}}
-  x.putImageData(id,0,0)}
-async function prep(f){const{im,u}=await loadImg(f);const k=Math.min(2,2000/Math.max(im.width,im.height));const W=Math.round(im.width*k),H=Math.round(im.height*k);
-  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(im,0,0,W,H);URL.revokeObjectURL(u);
-  try{enhance(x,W,H)}catch(e){}return c}
-function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>res({im,u});im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("image"))};im.src=u})}
-function cropB64(im,box){let[y0,x0,y1,x1]=box.map(Number);if(![y0,x0,y1,x1].every(Number.isFinite)||y1<=y0||x1<=x0)return null;
-  const W=im.width,H=im.height,py=(y1-y0)*.06,px=(x1-x0)*.04;
-  const sx=Math.max(0,(x0-px)/1000*W),sy=Math.max(0,(y0-py)/1000*H),ex=Math.min(W,(x1+px)/1000*W),ey=Math.min(H,(y1+py)/1000*H);
-  const sw=ex-sx,sh=ey-sy;if(sw<20||sh<20)return null;const k=Math.min(2,700/sw);
-  const c=document.createElement("canvas");c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext("2d").drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
-  const d=c.toDataURL("image/jpeg",.9);c.width=c.height=0;return d.split(",")[1]}
-async function verifyTicks(cv,voters,claimed){
-  const boxes=new Map(voters.map(v=>[parseInt(v.serial,10),v.box_2d]));
-  const parts=[{text:VPROMPT}],asked=[];const keep=new Set();
-  for(const s of claimed){const b=boxes.get(s);const c=Array.isArray(b)&&b.length===4?cropB64(cv,b):null;
-    if(!c){keep.add(s);continue}
-    parts.push({text:`Serial ${s}:`},{inline_data:{mime_type:"image/jpeg",data:c}});asked.push(s)}
-  if(!asked.length)return keep;
-  const out=await gemini(null,null,parts);
-  const ok=new Set((out.results||[]).filter(r=>r&&(r.tick===true||r.tick==="true")).map(r=>parseInt(r.serial,10)));
-  for(const s of asked)if(ok.has(s))keep.add(s);
-  return keep}
-async function gemini(b64,mime,customParts){
-  const body=JSON.stringify({contents:[{parts:customParts||[{text:PROMPT},{inline_data:{mime_type:mime,data:b64}}]}],generationConfig:{responseMimeType:"application/json"}});
-  for(let a=0;a<10;a++){
-    let res;
-    try{res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body})}
-    catch(e){await sleep(5000+a*3000);continue}
-    if(res.status===429||res.status>=500){$("progtxt").dataset.wait="1";updProg();await sleep(Math.min(15000+a*15000,60000)+Math.random()*5000);$("progtxt").dataset.wait="";continue}
-    const data=await res.json().catch(()=>({}));
-    if(!res.ok){const e=new Error((data.error&&data.error.message)||("HTTP "+res.status));e.status=res.status;throw e}
-    const txt=((data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts)||[]).map(p=>p.text||"").join("");
-    return parseJ(txt);
-  }
-  throw new Error("busy / network");
-}
-let job={total:0,done:0,fail:0};
-function updProg(){const p=job.total?Math.round((job.done+job.fail)/job.total*100):0;$("barfill").style.width=p+"%";
-  const w=$("progtxt").dataset.wait==="1"?" — "+t("wait"):"";
-  $("progtxt").textContent=(busy?`${t("busy")}: `:`${t("fin")} `)+`${job.done+job.fail} / ${job.total} · ${job.done} ${t("pages")} · ${rows.length} ${t("voters")}`+(job.fail?` · ${job.fail} ${t("failed")}`:"")+w;
-  $("retry").style.display=!busy&&failedFiles.length?"":"none"}
-function addErr(name,msg){const d=document.createElement("div");d.className="err";d.textContent=`${name}: ${msg}`;$("errs").appendChild(d)}
-async function runFiles(items,preFail){
-  if(!getKey()){toast(t("needkey"));return}
-  busy=true;$("prog").hidden=false;if(!preFail)$("errs").innerHTML="";failedFiles=[];job={total:items.length,done:0,fail:0};updProg();
-  let lock=null;try{lock=await navigator.wakeLock.request("screen")}catch(e){}
-  let stop=false,i=0;
-  const worker=async()=>{while(!stop&&i<items.length){const it=items[i++];
-    let cv=null;try{let b64,mime="image/jpeg";try{cv=await prep(it.f);b64=cv.toDataURL("image/jpeg",.9).split(",")[1]}catch(e){cv=null;b64=await fileB64(it.f);mime=it.f.type||"image/jpeg"}
-      const out=await gemini(b64,mime);
-      if(!(out.voters||[]).some(v=>parseInt(v.serial,10)))throw new Error(t("nov"));
-      const h=out.header||{};for(const k of ["panchayat","ward","mandal","district"])if(h[k]&&!meta[k])meta[k]=String(h[k]);
-      const claimed=new Set((Array.isArray(out.ticks)?out.ticks:[]).filter(x=>x&&String(x.mark||"").trim()).map(x=>parseInt(x.serial,10)).filter(Boolean));
-      const tickSet=claimed.size&&cv?await verifyTicks(cv,out.voters||[],claimed):claimed;
-      for(const v of out.voters||[]){const s=parseInt(v.serial,10);if(!s)continue;
-        const age=v.age===null||v.age===""||!Number.isFinite(+v.age)?null:+v.age;
-        const tk=tickSet.has(s);
-        const rec={s,te:String(v.name_te||""),en:String(v.name_en||""),sex:v.sex==="M"||v.sex==="F"?v.sex:"",age,t:tk,pg:it.pg};
-        const j=rows.findIndex(x=>x.s===s);if(j>=0){const o=rows[j];rec.t=o.t===true||rec.t===true;if(!rec.te)rec.te=o.te;if(!rec.en)rec.en=o.en;if(!rec.sex)rec.sex=o.sex;if(rec.age==null)rec.age=o.age;if(o.t===true&&rec.pg!==o.pg&&!rec.t)rec.pg=o.pg;rows[j]=rec}else rows.push(rec)}
-      job.done++;save();render();
-    }catch(err){job.fail++;failedFiles.push(it);
-      const msg=(typeof Event!=="undefined"&&err instanceof Event)||(err&&/^image$/.test(err.message))?t("unread"):(err.status===400||err.status===403)&&/key/i.test(err.message||"")?t("badkey"):err.status===404?t("badmodel"):String((err&&err.message)||err).slice(0,140);
-      addErr(`${t("page")} ${it.pg} (${it.f.name})`,msg);
-      if(err.status===400&&/key/i.test(err.message)||err.status===403||err.status===404)stop=true;}
-    if(cv){cv.width=cv.height=0;cv=null}
-    updProg()}};
-  await Promise.all(Array.from({length:Math.min(CONC,items.length)},worker));
-  if(stop)for(;i<items.length;i++)failedFiles.push(items[i]);
-  busy=false;try{lock&&lock.release()}catch(e){}
-  save();filter="no";shown=SHOW;applyLang();updProg();
-}
-$("file").onchange=async e=>{
-  if(busy){e.target.value="";return}
-  let files=[...(e.target.files||[])];if(!files.length)return;
-  if(files.length>MAXP){toast(t("max"));files=files.slice(0,MAXP)}
-  rows=[];meta={};filter="no";render();
-  $("prog").hidden=false;$("errs").innerHTML="";$("barfill").style.width="0%";$("progtxt").textContent=t("opening");$("retry").style.display="none";
-  const items=[],bad=[];
-  for(let k=0;k<files.length;k++){const f=files[k];
-    try{const buf=await f.arrayBuffer();if(!buf.byteLength)throw 0;const b=new Blob([buf],{type:f.type||"image/jpeg"});b.name=f.name;items.push({f:b,pg:k+1})}
-    catch(err){bad.push(f.name||("#"+(k+1)))}}
-  e.target.value="";
-  for(const n of bad)addErr(n,t("unread"));
-  if(items.length)runFiles(items,bad.length);else{$("progtxt").textContent=t("unread")}
-};
-$("retry").onclick=()=>{if(!busy&&failedFiles.length)runFiles(failedFiles.slice())};
-const stTxt={yes:"Voted / ఓటు వేశారు",no:"Not voted / ఓటు వేయలేదు",chk:"Check / తనిఖీ"};
-const HDR=["Serial No / క్ర.సం","Name (Telugu) / పేరు","Name (English)","Sex / లింగము","Age / వయస్సు","Status / స్థితి","Page / పేజీ"];
-const toRow=r=>[r.s,r.te,r.en,r.sex==="M"?"Male / పు":r.sex==="F"?"Female / స్త్రీ":"",r.age??"",stTxt[st(r)],r.pg||""];
-$("xl").onclick=()=>{
-  if(typeof XLSX==="undefined"){toast(t("nosave"));return}
-  const srt=[...rows].sort((a,b)=>a.s-b.s);const by=k=>srt.filter(r=>st(r)===k);const cnt=(l,s)=>l.filter(r=>r.sex===s).length;
+const save=()=>ls.set("vt_w"+ward,JSON.stringify(marks));
+const SYNC_ON=/^https:\/\/script\.google\.com\//.test(SYNC_URL);
+let device=ls.get("vt_dev");if(!device){device=Math.random().toString(36).slice(2,8).toUpperCase();ls.set("vt_dev",device)}
+let isDirty=false,syncTimer=null,lastOk=ls.get("vt_lastok")||"",sending=false;
+function syncLine(state){if(!SYNC_ON||!W){$("sync").textContent="";return}
+  $("sync").textContent=state==="send"?t("syncing"):state==="fail"?t("syncfail"):lastOk?`${t("synced")} ${new Date(lastOk).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}`:""}
+function dirty(){if(!SYNC_ON)return;isDirty=true;clearTimeout(syncTimer);syncTimer=setTimeout(sendNow,4000)}
+async function sendNow(){if(!SYNC_ON||!W||sending)return;if(!navigator.onLine){syncLine("fail");return}
+  sending=true;isDirty=false;syncLine("send");
+  const body=JSON.stringify({booth:W.label||ward,from:W.from,to:W.to,device,voted:Object.keys(marks).map(Number)});
+  try{await fetch(SYNC_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body});lastOk=new Date().toISOString();ls.set("vt_lastok",lastOk);syncLine("ok")}
+  catch(e){isDirty=true;syncLine("fail")}
+  sending=false}
+setInterval(()=>{if(isDirty)sendNow()},30000);
+setInterval(()=>{if(W)sendNow()},15*60000);
+window.addEventListener("online",()=>{if(W)sendNow()});
+const info=s=>MASTER[s]||null;
+const sexOf=s=>{const m=info(s);return m?m[2]:""};
+function serials(){const a=[];for(let s=W.from;s<=W.to;s++)a.push(s);return a}
+function toast(msg,undo){$("tmsg").textContent=msg;undoFn=undo||null;$("undo").hidden=!undo;$("toast").classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>$("toast").classList.remove("on"),undo?5000:2200)}
+$("undo").onclick=()=>{if(undoFn){undoFn();undoFn=null}$("toast").classList.remove("on")};
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));$("lte").setAttribute("aria-pressed",lang==="te");$("len").setAttribute("aria-pressed",lang==="en");if(W){drawStats();drawGrid()}else drawHome()}
+function drawHome(){$("wardlist").innerHTML=Object.entries(WARDS).map(([k,w])=>`<button class="btn pri" data-w="${esc(k)}" type="button">${esc(t("ward"))} ${esc(k)} &nbsp;·&nbsp; ${w.from}–${w.to}</button>`).join("")}
+function counts(){const all=serials(),y=all.filter(s=>marks[s]),n=all.filter(s=>!marks[s]);const mf=l=>{const m=l.filter(s=>sexOf(s)==="M").length,f=l.filter(s=>sexOf(s)==="F").length;return m||f?`${t("m")} ${m} · ${t("f")} ${f}`:""};return{all,y,n,mf}}
+function drawStats(){const c=counts();
+  $("stats").innerHTML=[["yes",c.y,"yes"],["no",c.n,"no"],["all",c.all,"total"]].map(([k,l,lb])=>`<button class="st ${k}" data-f="${k}" aria-pressed="${filter===k}" type="button"><div class="n">${l.length}</div><div class="l">${esc(t(lb))}</div><div class="mf">${esc(c.mf(l))}</div></button>`).join("")}
+function cell(s){const m=info(s);const nm=m?(lang==="en"&&m[1]?m[1]:m[0]):"";const sx=m&&m[2]?(m[2]==="M"?t("m"):t("f")):"";
+  return `<button class="v${marks[s]?" on":""}" id="v${s}" data-s="${s}" type="button"><b>${s}</b>${nm||sx?`<small>${esc([sx,nm].filter(Boolean).join(" · "))}</small>`:""}</button>`}
+function drawGrid(){const all=serials();let html="";
+  for(let p=0;p*PER_PAGE<all.length;p++){const chunk=all.slice(p*PER_PAGE,(p+1)*PER_PAGE).filter(s=>filter==="all"||(filter==="yes"?marks[s]:!marks[s]));
+    if(!chunk.length)continue;html+=`<div class="pg">${esc(t("page"))} ${p+1} · ${chunk[0]}–${chunk[chunk.length-1]}</div><div class="grid">${chunk.map(cell).join("")}</div>`}
+  $("grid").innerHTML=html}
+function setMark(s,on){if(on)marks[s]=new Date().toISOString();else delete marks[s];save();drawStats();dirty();
+  const el=$("v"+s);if(el){if(filter!=="all")drawGrid();else el.outerHTML=cell(s)}}
+function openRange(key,w,label,hash){ward=key;W=w;filter="all";
+  try{marks=JSON.parse(ls.get("vt_w"+key)||"{}")||{}}catch(e){marks={}}
+  $("home").hidden=true;$("app").hidden=false;W.label=label;
+  $("wardname").textContent=`${label} · ${W.from}–${W.to}`;
+  setTimeout(()=>{syncLine("ok");sendNow()},500);
+  try{history.replaceState(null,"",location.pathname+hash)}catch(e){}
+  drawStats();drawGrid()}
+function openWard(k){if(!WARDS[k])return;openRange(k,{...WARDS[k]},`${PLACE.panchayat} · ${t("ward")} ${k}`,"#w"+k)}
+function parseHash(h){h=decodeURIComponent(h||"").replace(/^#/,"");let m=h.match(/^w(\d+)$/);if(m&&WARDS[m[1]])return()=>openWard(m[1]);
+  m=h.match(/^(\d+)-(\d+)(?:-(.+))?$/);if(m){let a=+m[1],b=+m[2];if(b<a)[a,b]=[b,a];if(b-a<=2000){const nm=(m[3]||"").slice(0,40);return()=>openRange(`r${a}-${b}`,{from:a,to:b},nm||`${t("serials")}`,"#"+encodeURIComponent(`${a}-${b}${nm?"-"+nm:""}`))}}return null}
+function goHome(){W=null;ward=null;$("app").hidden=true;$("home").hidden=false;try{history.replaceState(null,"",location.pathname)}catch(e){}drawHome()}
+$("wardlist").onclick=e=>{const b=e.target.closest("[data-w]");if(b)openWard(b.dataset.w)};
+$("lte").onclick=()=>{lang="te";ls.set("vt_lang",lang);applyLang()};$("len").onclick=()=>{lang="en";ls.set("vt_lang",lang);applyLang()};
+$("stats").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;drawStats();drawGrid()};
+let askS=null;
+$("grid").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const s=+b.dataset.s;
+  if(marks[s]){askS=s;$("askq").textContent=`${s} — ${t("askrm")}`;$("ask").classList.add("on");return}
+  setMark(s,true);toast(`${s} ${t("marked")}`,()=>setMark(s,false))};
+$("askyes").onclick=()=>{if(askS!=null){setMark(askS,false);toast(`${askS} ${t("unmarked")}`)}askS=null;$("ask").classList.remove("on")};
+$("askno").onclick=()=>{askS=null;$("ask").classList.remove("on")};
+function markTyped(){const v=$("num").value.trim();if(!v)return;const s=parseInt(v,10);
+  if(!s||s<W.from||s>W.to){toast(`${v}: ${t("notin")}`);return}
+  if(marks[s]){toast(`${s} ${t("already")}`)}else{setMark(s,true);toast(`${s} ${t("marked")}`,()=>setMark(s,false))}
+  $("num").value="";const el=$("v"+s);if(el){el.classList.add("hit");el.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>{const e2=$("v"+s);e2&&e2.classList.remove("hit")},1500)}
+  $("num").focus()}
+$("mark").onclick=markTyped;$("num").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();markTyped()}};
+$("bulkgo").onclick=()=>{const txt=$("bulktxt").value;const list=new Set();const bad=[];
+  for(const tok of txt.split(/[\s,;]+/).filter(Boolean)){const m=tok.match(/^(\d+)(?:[-–](\d+))?$/);if(!m){bad.push(tok);continue}
+    let a=+m[1],b=m[2]?+m[2]:a;if(b<a)[a,b]=[b,a];if(b-a>400){bad.push(tok);continue}
+    for(let s=a;s<=b;s++){if(s>=W.from&&s<=W.to)list.add(s);else bad.push(String(s))}}
+  const added=[...list].filter(s=>!marks[s]);const ts=new Date().toISOString();for(const s of added)marks[s]=ts;save();drawStats();drawGrid();dirty();
+  $("bulktxt").value=bad.length?bad.join(" "):"";
+  toast(`${added.length} ${t("bulkdone")}${bad.length?` · ${bad.length} ${t("notin")}`:""}`,added.length?()=>{for(const s of added)delete marks[s];save();drawStats();drawGrid();dirty()}:null)};
+$("other").onclick=goHome;
+$("reset").onclick=()=>{if(!resetArm){resetArm=true;$("reset").textContent=t("reset2");setTimeout(()=>{resetArm=false;$("reset").textContent=t("reset")},4000);return}
+  resetArm=false;const old=marks;marks={};save();drawStats();drawGrid();dirty();$("reset").textContent=t("reset");toast(t("cleared"),()=>{marks=old;save();drawStats();drawGrid();dirty()})};
+const status=s=>marks[s]?"Voted / ఓటు వేశారు":"Not voted / ఓటు వేయలేదు";
+const tm=s=>marks[s]?new Date(marks[s]).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"";
+$("xl").onclick=()=>{if(typeof XLSX==="undefined"){toast(t("nosave"));return}
+  const c=counts();const HDR=["Serial No / క్ర.సం","Name (Telugu) / పేరు","Name (English)","Sex / లింగము","Status / స్థితి","Time / సమయం","Page / పేజీ"];
+  const row=s=>{const m=info(s)||["","",""];return[s,m[0],m[1],m[2]==="M"?"Male / పు":m[2]==="F"?"Female / స్త్రీ":"",status(s),tm(s),Math.floor((s-W.from)/PER_PAGE)+1]};
+  const cnt=(l,x)=>l.filter(s=>sexOf(s)===x).length;
   const wb=XLSX.utils.book_new();
-  const sum=[["Voter tick summary / సారాంశం"],["Panchayat / పంచాయతీ",meta.panchayat||""],["Ward / వార్డు",meta.ward||""],["Mandal / మండలం",meta.mandal||""],["District / జిల్లా",meta.district||""],[],["","Total / మొత్తం","Male / పు","Female / స్త్రీ"]];
-  for(const k of ["yes","no"]){const a=by(k);sum.push([stTxt[k],a.length,cnt(a,"M"),cnt(a,"F")])}
-  sum.push(["All / అన్నీ",srt.length,cnt(srt,"M"),cnt(srt,"F")]);
-  const ws0=XLSX.utils.aoa_to_sheet(sum);ws0["!cols"]=[{wch:28},{wch:16},{wch:12},{wch:14}];XLSX.utils.book_append_sheet(wb,ws0,"Summary");
-  for(const[name,list]of[["Not Voted",by("no")],["Voted",by("yes")],["All",srt]]){const ws=XLSX.utils.aoa_to_sheet([HDR,...list.map(toRow)]);ws["!cols"]=[{wch:14},{wch:30},{wch:30},{wch:16},{wch:12},{wch:24},{wch:10}];XLSX.utils.book_append_sheet(wb,ws,name)}
-  const d=new Date();const fn=`voters${meta.ward?"_ward"+String(meta.ward).replace(/\W/g,""):""}_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.xlsx`;
-  try{XLSX.writeFile(wb,fn);toast(t("saved"))}catch(err){toast(t("nosave"))}
-};
-$("copy").onclick=async()=>{
-  const l=rows.filter(r=>st(r)==="no").sort((a,b)=>a.s-b.s);
-  const txt=[`${t("no")}: ${l.length}${meta.ward?` (${t("ward")} ${meta.ward})`:""}`,...l.map(r=>`${r.s} ${lang==="en"?(r.en||r.te):(r.te||r.en)}${r.sex?` (${r.sex==="M"?t("m"):t("f")})`:""}`)].join("\n");
-  try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(err){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(t("copied"))}catch(e2){toast(t("nocopy"))}ta.remove()}
-};
-window.addEventListener("beforeunload",e=>{if(busy){e.preventDefault();e.returnValue=""}});
+  const sum=[["Voter summary / సారాంశం"],["Panchayat / పంచాయతీ",PLACE.panchayat],["Booth / Ward",W.label||ward],["Serials",`${W.from}–${W.to}`],["Updated",new Date().toLocaleString("en-IN")],[],["","Total / మొత్తం","Male / పు","Female / స్త్రీ"],
+    ["Voted / ఓటు వేశారు",c.y.length,cnt(c.y,"M"),cnt(c.y,"F")],["Not voted / వేయలేదు",c.n.length,cnt(c.n,"M"),cnt(c.n,"F")],["All / అన్నీ",c.all.length,cnt(c.all,"M"),cnt(c.all,"F")]];
+  const ws0=XLSX.utils.aoa_to_sheet(sum);ws0["!cols"]=[{wch:26},{wch:16},{wch:12},{wch:14}];XLSX.utils.book_append_sheet(wb,ws0,"Summary");
+  for(const[nm,l]of[["Not Voted",c.n],["Voted",c.y],["All",c.all]]){const ws=XLSX.utils.aoa_to_sheet([HDR,...l.map(row)]);ws["!cols"]=[{wch:12},{wch:28},{wch:28},{wch:14},{wch:24},{wch:10},{wch:8}];XLSX.utils.book_append_sheet(wb,ws,nm)}
+  const d=new Date();const fn=`${String(W.label||ward).replace(/[^\w\u0C00-\u0C7F]+/g,"_").replace(/^_|_$/g,"").slice(0,30)||"voters"}_${W.from}-${W.to}_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.xlsx`;
+  try{XLSX.writeFile(wb,fn);toast(t("saved"))}catch(e){toast(t("nosave"))}};
+$("copy").onclick=async()=>{const c=counts();
+  const txt=[`${W.label||ward} (${W.from}–${W.to}) — ${t("no")}: ${c.n.length} / ${c.all.length}`,...c.n.map(s=>{const m=info(s);return m?`${s} ${lang==="en"?(m[1]||m[0]):m[0]}${m[2]?` (${m[2]==="M"?t("m"):t("f")})`:""}`:String(s)})].join("\n");
+  try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(t("copied"))}catch(e2){}ta.remove()}};
 applyLang();
+// link maker
+let mkUrl="";
+$("mkgo").onclick=()=>{const a=parseInt($("mkfrom").value,10),b=parseInt($("mkto").value,10),nm=$("mkname").value.trim().slice(0,40);
+  if(!a||!b||Math.abs(b-a)>2000){$("mkout").textContent=t("mkbad");$("mkcopy").hidden=$("mkopen").hidden=true;return}
+  const lo=Math.min(a,b),hi=Math.max(a,b);mkUrl=`${location.origin}${location.pathname}#${encodeURIComponent(`${lo}-${hi}${nm?"-"+nm:""}`)}`;
+  $("mkout").textContent=mkUrl;$("mkcopy").hidden=$("mkopen").hidden=false};
+$("mkcopy").onclick=async()=>{try{await navigator.clipboard.writeText(mkUrl);toast(t("copied"))}catch(e){const ta=document.createElement("textarea");ta.value=mkUrl;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(t("copied"))}catch(e2){}ta.remove()}};
+$("mkopen").onclick=()=>{const f=parseHash(mkUrl.slice(mkUrl.indexOf("#")));if(f)f()};
+const startFn=parseHash(location.hash);if(startFn)startFn();else goHome();
+window.addEventListener("hashchange",()=>{const f=parseHash(location.hash);if(f)f()});
 }
 </script>
 </body>
