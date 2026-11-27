@@ -96,7 +96,7 @@ const API_URL="https://voter-scanner.vamsi11meka.workers.dev/";
 // (The Gemini key is kept secretly inside the Cloudflare Worker, not here.)
 // =======================================================================
 {
-const MAXP=50,CONC=8,SHOW=100;
+const MAXP=50,CONC=4,SHOW=100;
 const T={
 te:{title:"ఓటరు టిక్ స్కానర్",s1:"Gemini కీ (ఒక్కసారి మాత్రమే)",savek:"సేవ్ చేయండి",keyhelp:"ఉచిత కీ ఇక్కడ:",keyok:"కీ సేవ్ అయింది ✓",share:"ఇతర ఫోన్లకు సెటప్ లింక్ పంపండి",sharehelp:"ఈ లింక్ మీ ఏజెంట్లకు మాత్రమే పంపండి. వాళ్ళు తెరిస్తే కీ ఆటోమేటిక్‌గా సేవ్ అవుతుంది.",linkset:"సెటప్ పూర్తయింది — కీ సేవ్ అయింది ✓",linkcopied:"లింక్ కాపీ అయింది — WhatsApp లో పేస్ట్ చేయండి",chg:"మార్చండి",keysaved:"కీ సేవ్ అయింది",needkey:"index.html లో Worker లింక్ పెట్టలేదు",s2:"పేజీ ఫోటోలు ఎంచుకోండి (గరిష్టం 50)",hint:"ఒక్కో ఫోటోలో ఒక పేజీ, నేరుగా, మంచి వెలుతురులో. చదువుతున్నప్పుడు ఈ పేజీ మూసేయకండి.",s3:"ఫలితం & Excel",s4:"ఓటర్ల జాబితా",excel:"Excel డౌన్‌లోడ్",copy:"ఓటు వేయని జాబితా కాపీ",clear:"అన్నీ తొలగించు",clear2:"మళ్ళీ నొక్కండి",retry:"విఫలమైన పేజీలు మళ్ళీ ప్రయత్నించు",search:"క్రమ సంఖ్య లేదా పేరు",total:"మొత్తం",yes:"ఓటు వేశారు",no:"ఓటు వేయలేదు",chk:"తనిఖీ",m:"పు",f:"స్త్రీ",age:"వయస్సు",page:"పేజీ",of:"లో",pages:"పేజీలు చదివాం",voters:"ఓటర్లు",failed:"విఫలం",max:"50 పేజీలు మాత్రమే తీసుకున్నాం",wait:"పరిమితి — కాసేపు ఆగి మళ్ళీ ప్రయత్నిస్తోంది…",badkey:"API కీ తప్పు",badmodel:"మోడల్ దొరకలేదు — Worker లో GEMINI_MODEL మార్చండి",empty:"ఏ ఓటరూ లేరు",tap:"టిక్ ఉంటే ఓటు వేశారు (✓), టిక్ లేకపోతే వేయలేదు (✗).",more:"ఇంకా చూపించు",sample:"నమూనా డేటా: వెంటూరు వార్డు 11. మీ ఫోటోలు ఎంచుకుంటే ఇది తొలగిపోతుంది.",copied:"కాపీ అయింది",nocopy:"కాపీ కాలేదు",saved:"Excel డౌన్‌లోడ్ అయింది",nosave:"Excel తయారు కాలేదు — పేజీ రీలోడ్ చేయండి",nov:"ఈ ఫోటోలో ఓటర్లు కనిపించలేదు — మళ్ళీ ఫోటో తీయండి",ward:"వార్డు",fin:"పూర్తయింది!",busy:"చదువుతోంది"},
 en:{title:"Voter Tick Scanner",s1:"Gemini key (one time only)",savek:"Save",keyhelp:"Free key here:",keyok:"Key saved ✓",share:"Send setup link to other phones",sharehelp:"Send this link only to your agents. Opening it saves the key automatically.",linkset:"Setup done — key saved ✓",linkcopied:"Link copied — paste it in WhatsApp",chg:"Change",keysaved:"Key saved",needkey:"Worker link is not set inside index.html",s2:"Choose page photos (max 50)",hint:"One page per photo, straight on, good light. Keep this page open while it reads.",s3:"Result & Excel",s4:"Voter list",excel:"Download Excel",copy:"Copy not-voted list",clear:"Clear all",clear2:"Tap again",retry:"Retry failed pages",search:"Serial no. or name",total:"Total",yes:"Voted",no:"Not voted",chk:"Check",m:"M",f:"F",age:"Age",page:"Page",of:"of",pages:"pages read",voters:"voters",failed:"failed",max:"Only the first 50 pages were taken",wait:"Rate limit — waiting, then retrying…",badkey:"API key is wrong",badmodel:"Model not found — change GEMINI_MODEL in the Worker",empty:"No voters here",tap:"Tick = voted (✓), no tick = not voted (✗).",more:"Show more",sample:"Sample data: Venturu ward 11. Choosing your photos replaces it.",copied:"Copied",nocopy:"Couldn't copy",saved:"Excel downloaded",nosave:"Couldn't build Excel — reload the page",nov:"No voters found in this photo — retake it",ward:"Ward",fin:"Done!",busy:"Reading"}};
@@ -146,11 +146,11 @@ function parseJ(s){const a=s.indexOf("{"),b=s.lastIndexOf("}");if(a<0||b<a)throw
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function gemini(b64,mime){
   const body=JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:mime,data:b64}}]}],generationConfig:{responseMimeType:"application/json"}});
-  for(let a=0;a<5;a++){
+  for(let a=0;a<10;a++){
     let res;
     try{res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body})}
-    catch(e){await sleep(5000);continue}
-    if(res.status===429||res.status>=500){$("progtxt").dataset.wait="1";updProg();await sleep(20000+a*10000);$("progtxt").dataset.wait="";continue}
+    catch(e){await sleep(5000+a*3000);continue}
+    if(res.status===429||res.status>=500){$("progtxt").dataset.wait="1";updProg();await sleep(Math.min(15000+a*15000,60000)+Math.random()*5000);$("progtxt").dataset.wait="";continue}
     const data=await res.json().catch(()=>({}));
     if(!res.ok){const e=new Error((data.error&&data.error.message)||("HTTP "+res.status));e.status=res.status;throw e}
     const txt=((data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts)||[]).map(p=>p.text||"").join("");
